@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Salgado Pro - Calculadora de Produção</title>
+    <style>
+        :root {
+            --primary: #d9534f;
+            --gold: #d4af37;
+            --dark: #1a1a1a;
+            --card-bg: #2d2d2d;
+            --text: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--dark);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            border-top: 4px solid var(--gold);
+        }
+
+        h1 {
+            text-align: center;
+            font-size: 24px;
+            margin-bottom: 10px;
+            color: var(--gold);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        p.subtitle {
+            text-align: center;
+            font-size: 12px;
+            color: #888;
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            color: #ccc;
+        }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            background: #3d3d3d;
+            border: 1px solid #4d4d4d;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            box-sizing: border-box;
+            transition: 0.3s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--gold);
+            background: #444;
+        }
+
+        .btn-calc {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, var(--primary), #a9322d);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            text-transform: uppercase;
+            box-shadow: 0 4px 15px rgba(217, 83, 79, 0.3);
+            transition: 0.2s;
+        }
+
+        .btn-calc:active {
+            transform: scale(0.98);
+        }
+
+        .result-container {
+            margin-top: 30px;
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .result-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #444;
+        }
+
+        .result-item:last-child { border-bottom: none; }
+
+        .result-label { color: #aaa; font-size: 14px; }
+        .result-value { font-size: 20px; font-weight: bold; color: var(--gold); }
+
+        .badge {
+            background: #444;
+            padding: 4px 10px;
+            border-radius: 5px;
+            font-size: 12px;
+            color: var(--gold);
+            margin-bottom: 10px;
+            display: inline-block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="card">
+        <h1>Produção Premium</h1>
+        <p class="subtitle">Ateliê da Zê - Controle de Máquina</p>
+        
+        <div class="input-group">
+            <label>Massa Disponível (kg)</label>
+            <input type="number" id="massaTotal" placeholder="Ex: 1.0" step="0.01">
+        </div>
+
+        <div class="input-group">
+            <label>Peso do Salgado (g)</label>
+            <input type="number" id="pesoTotal" placeholder="Ex: 10">
+        </div>
+
+        <div class="input-group">
+            <label>% de Massa (Padrão 80%)</label>
+            <input type="number" id="percentualMassa" value="80">
+        </div>
+
+        <button class="btn-calc" onclick="calcular()">Calcular Produção</button>
+
+        <div class="result-container" id="resultado">
+            <div class="badge">Resultados da Fornada</div>
+            
+            <div class="result-item">
+                <span class="result-label">Total de Salgados:</span>
+                <span class="result-value" id="resUnidades">0</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Recheio Necessário:</span>
+                <span class="result-value" id="resRecheio">0 kg</span>
+            </div>
+
+            <div class="result-item">
+                <span class="result-label">Peso de cada massa:</span>
+                <span class="result-value" id="resMassaUn">0 g</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+function calcular() {
+    const massaTotalKg = parseFloat(document.getElementById('massaTotal').value);
+    const pesoSalgadoG = parseFloat(document.getElementById('pesoTotal').value);
+    const porcMassa = parseFloat(document.getElementById('percentualMassa').value) / 100;
+
+    if (massaTotalKg > 0 && pesoSalgadoG > 0 && porcMassa > 0) {
+        // Gramas de massa por salgado
+        const gMassaUnidade = pesoSalgadoG * porcMassa;
+        
+        // Quantidade total baseada na massa disponível
+        const totalSalgados = Math.floor((massaTotalKg * 1000) / gMassaUnidade);
+        
+        // Gramas de recheio por salgado
+        const gRecheioUnidade = pesoSalgadoG - gMassaUnidade;
+        
+        // Recheio total necessário em kg
+        const recheioTotalKg = (totalSalgados * gRecheioUnidade) / 1000;
+
+        // Exibir resultados
+        document.getElementById('resUnidades').innerText = totalSalgados + " un";
+        document.getElementById('resRecheio').innerText = recheioTotalKg.toFixed(3).replace('.', ',') + " kg";
+        document.getElementById('resMassaUn').innerText = gMassaUnidade.toFixed(1) + " g";
+        
+        document.getElementById('resultado').style.display = 'block';
+    } else {
+        alert("Por favor, preencha todos os campos para calcular.");
+    }
+}
+</script>
+
+</body>
+</html>
